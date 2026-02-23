@@ -578,6 +578,9 @@ void UpdateHeartbeat() {
 
 // === REAL-TIME WATCHER LOGIC ===
 
+// Forward Declaration
+void RequestAccess(const std::string& filePath, const std::string& deviceId);
+
 void HandleFileChange(const std::string& fullPath, DWORD action) {
     try {
         std::string normPath = fullPath;
@@ -592,6 +595,16 @@ void HandleFileChange(const std::string& fullPath, DWORD action) {
         // (Simplified for now: Just proceed, Supabase handles merge)
 
         if (action == FILE_ACTION_ADDED || action == FILE_ACTION_MODIFIED || action == FILE_ACTION_RENAMED_NEW_NAME) {
+            
+            // SIMULATION: Check for Request Trigger
+            if (fileName.size() > 8 && fileName.substr(fileName.size() - 8) == ".request") {
+                 std::string targetPath = normPath.substr(0, normPath.size() - 8);
+                 LogMessage("SIMULATION: Request trigger found for " + targetPath);
+                 RequestAccess(targetPath, "PC-ADI");
+                 DeleteFileA(fullPath.c_str()); // Remove trigger
+                 return;
+            }
+
             if (fs::exists(fullPath)) {
                 // Wait briefly for file lock to release if it's being written
                 std::this_thread::sleep_for(std::chrono::milliseconds(50)); 
@@ -657,6 +670,62 @@ void WatchDirectory(std::string path) {
     }
     CloseHandle(hDir);
     LogMessage("WATCHER STOP: " + path);
+    LogMessage("WATCHER STOP: " + path);
+}
+
+// === ACCESS REQUEST LOGIC ===
+
+void RequestAccess(const std::string& filePath, const std::string& deviceId) {
+    try {
+        CURL* curl = curl_easy_init();
+        if (!curl) return;
+
+        Json::Value payload;
+        payload["file_path"] = filePath;
+        payload["device_id"] = deviceId;
+        payload["status"] = "pending";
+        
+        Json::StreamWriterBuilder writer;
+        writer["indentation"] = "";
+        std::string jsonStr = Json::writeString(writer, payload);
+
+        std::string url = SUPABASE_URL + "/rest/v1/access_requests";
+        struct curl_slist* headers = NULL;
+        headers = curl_slist_append(headers, "Content-Type: application/json");
+        headers = curl_slist_append(headers, ("apikey: " + SUPABASE_KEY).c_str());
+        headers = curl_slist_append(headers, ("Authorization: Bearer " + SUPABASE_KEY).c_str());
+        headers = curl_slist_append(headers, "Prefer: resolution=ignore-duplicates"); // Ignore if already pending
+
+        curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+        curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+        curl_easy_setopt(curl, CURLOPT_POSTFIELDS, jsonStr.c_str());
+        curl_easy_setopt(curl, CURLOPT_TIMEOUT, 5L); 
+
+        CURLcode res = curl_easy_perform(curl);
+        if (res == CURLE_OK) {
+            LogMessage("ACCESS REQUEST SENT: " + filePath);
+        }
+
+        curl_slist_free_all(headers);
+        curl_easy_cleanup(curl);
+    } catch (...) {}
+}
+
+void CheckForAccessAttempts() {
+    // SIMULATION: Check for ".request" files
+    // If "C:/Users/Adi/Documents/Secret.txt.request" exists, trigger request for "Secret.txt"
+    // Then delete the .request file.
+    
+    // To implement this efficiently without scanning everything, we rely on the Watcher.
+    // However, for this demo, let's scan a known "Simulation" folder or just rely on the Watcher to see .request files?
+    // Actually, let's look for a specific trigger file in the logs or just keep it simple.
+    
+    // BETTER SIMULATION:
+    // If we find a file that is LOCKED but has a very recent "Last Access Time", it might be an attempt.
+    // But since we can't easily get LastAccessTime reliably on Windows without enabling it...
+    
+    // Let's stick to the ".request" file trigger for reliable demonstration.
+    // The Watcher `HandleFileChange` is the best place for this!
 }
 
 // === THREAD 1: SCANNER LOOP (Low Frequency Consistency Check) ===

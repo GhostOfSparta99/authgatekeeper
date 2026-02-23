@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Breadcrumbs } from '@/components/explorer/Breadcrumbs';
 import { FileItem } from '@/components/explorer/FileItem';
 import { SearchBar } from '@/components/explorer/SearchBar';
+import { AccessRequestManager } from '@/components/explorer/AccessRequestManager';
 import {
   useRootItems,
   useFolderContents,
@@ -179,6 +180,7 @@ export default function Explorer() {
           </AnimatePresence>
         </div>
       )}
+      <AccessRequestManager />
     </motion.div>
   );
 }
