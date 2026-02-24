@@ -18,7 +18,7 @@ const extensionIcons: Record<string, typeof File> = {
 
 function getFileIcon(file: FilePermission) {
   if (file.is_directory) return Folder;
-  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  const ext = file.file_name.split('.').pop()?.toLowerCase() || '';
   return extensionIcons[ext] || File;
 }
 
@@ -42,7 +42,7 @@ interface FileItemProps {
 
 export function FileItem({ file, view, onOpen, onToggleLock, isToggling, selected, onSelect }: FileItemProps) {
   const Icon = getFileIcon(file);
-  const isLocked = !file.accessible;
+  const isLocked = file.is_locked;
 
   if (view === 'grid') {
     return (
@@ -51,8 +51,9 @@ export function FileItem({ file, view, onOpen, onToggleLock, isToggling, selecte
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className={`glass rounded-xl p-4 flex flex-col items-center gap-3 cursor-pointer group hover:border-primary/30 transition-all relative ${selected ? 'border-primary/50 bg-primary/5' : ''
-          }`}
+        className={`glass rounded-xl p-4 flex flex-col items-center gap-3 cursor-pointer group hover:border-primary/30 transition-all relative ${
+          selected ? 'border-primary/50 bg-primary/5' : ''
+        }`}
         onClick={() => file.is_directory ? onOpen(file) : onSelect?.(file)}
         onDoubleClick={() => file.is_directory && onOpen(file)}
       >
@@ -73,22 +74,25 @@ export function FileItem({ file, view, onOpen, onToggleLock, isToggling, selecte
           </Button>
         </div>
 
-        <div className={`p-3 rounded-xl ${isLocked ? 'bg-destructive/10' : file.is_directory ? 'bg-primary/10' : 'bg-secondary'
-          }`}>
-          <Icon className={`h-8 w-8 ${isLocked ? 'text-destructive' : file.is_directory ? 'text-primary' : 'text-muted-foreground'
-            }`} />
+        <div className={`p-3 rounded-xl ${
+          isLocked ? 'bg-destructive/10' : file.is_directory ? 'bg-primary/10' : 'bg-secondary'
+        }`}>
+          <Icon className={`h-8 w-8 ${
+            isLocked ? 'text-destructive' : file.is_directory ? 'text-primary' : 'text-muted-foreground'
+          }`} />
         </div>
 
         <div className="text-center w-full">
-          <p className="text-xs font-medium truncate">{file.name}</p>
+          <p className="text-xs font-medium truncate">{file.file_name}</p>
           <p className="text-[10px] text-muted-foreground mt-0.5">
             {file.is_directory ? 'Folder' : formatSize(file.file_size)}
           </p>
         </div>
 
         {/* Lock status dot */}
-        <div className={`absolute top-2 left-2 w-2 h-2 rounded-full ${isLocked ? 'bg-destructive animate-pulse-glow' : 'bg-success'
-          }`} />
+        <div className={`absolute top-2 left-2 w-2 h-2 rounded-full ${
+          isLocked ? 'bg-destructive animate-pulse-glow' : 'bg-success'
+        }`} />
       </motion.div>
     );
   }
@@ -100,17 +104,20 @@ export function FileItem({ file, view, onOpen, onToggleLock, isToggling, selecte
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -10 }}
-      className={`flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer group ${selected ? 'bg-primary/5 border border-primary/20' : ''
-        }`}
+      className={`flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer group ${
+        selected ? 'bg-primary/5 border border-primary/20' : ''
+      }`}
       onClick={() => file.is_directory ? onOpen(file) : onSelect?.(file)}
     >
-      <div className={`w-2 h-2 rounded-full shrink-0 ${isLocked ? 'bg-destructive' : 'bg-success'
-        }`} />
+      <div className={`w-2 h-2 rounded-full shrink-0 ${
+        isLocked ? 'bg-destructive' : 'bg-success'
+      }`} />
 
-      <Icon className={`h-4 w-4 shrink-0 ${file.is_directory ? 'text-primary' : 'text-muted-foreground'
-        }`} />
+      <Icon className={`h-4 w-4 shrink-0 ${
+        file.is_directory ? 'text-primary' : 'text-muted-foreground'
+      }`} />
 
-      <span className="text-sm flex-1 truncate font-mono">{file.name}</span>
+      <span className="text-sm flex-1 truncate font-mono">{file.file_name}</span>
 
       <span className="text-xs text-muted-foreground hidden sm:block w-20 text-right">
         {file.is_directory ? 'Folder' : formatSize(file.file_size)}

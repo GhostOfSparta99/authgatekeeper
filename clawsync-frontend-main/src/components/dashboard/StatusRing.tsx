@@ -6,9 +6,9 @@ import { formatDistanceToNow } from 'date-fns';
 export function StatusRing() {
   const { data: status, isLoading } = useSystemStatus();
 
-  const isOnline = status?.service_online ?? false;
-  const lastHeartbeat = status?.last_seen
-    ? formatDistanceToNow(new Date(status.last_seen), { addSuffix: true })
+  const isOnline = status?.is_online ?? false;
+  const lastHeartbeat = status?.last_heartbeat
+    ? formatDistanceToNow(new Date(status.last_heartbeat), { addSuffix: true })
     : 'Unknown';
 
   return (
@@ -36,8 +36,9 @@ export function StatusRing() {
           />
         </svg>
         {/* Center icon */}
-        <div className={`absolute flex items-center justify-center w-16 h-16 rounded-full ${isOnline ? 'bg-success/10 glow-success' : 'bg-destructive/10 glow-destructive'
-          }`}>
+        <div className={`absolute flex items-center justify-center w-16 h-16 rounded-full ${
+          isOnline ? 'bg-success/10 glow-success' : 'bg-destructive/10 glow-destructive'
+        }`}>
           {isOnline ? (
             <Wifi className="h-7 w-7 text-success" />
           ) : (

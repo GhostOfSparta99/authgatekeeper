@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Breadcrumbs } from '@/components/explorer/Breadcrumbs';
 import { FileItem } from '@/components/explorer/FileItem';
 import { SearchBar } from '@/components/explorer/SearchBar';
-import { AccessRequestManager } from '@/components/explorer/AccessRequestManager';
 import {
   useRootItems,
   useFolderContents,
@@ -67,9 +66,9 @@ export default function Explorer() {
 
   const handleToggleLock = (file: FilePermission) => {
     if (file.is_directory) {
-      toggleFolderTree.mutate({ folderPath: file.file_path, lock: file.accessible });
+      toggleFolderTree.mutate({ folderPath: file.file_path, lock: !file.is_locked });
     } else {
-      togglePermission.mutate({ filePath: file.file_path, lock: file.accessible });
+      togglePermission.mutate({ filePath: file.file_path, lock: !file.is_locked });
     }
   };
 
@@ -103,7 +102,7 @@ export default function Explorer() {
   const sortedItems = useMemo(() => {
     return [...items].sort((a, b) => {
       if (a.is_directory !== b.is_directory) return a.is_directory ? -1 : 1;
-      return a.name.localeCompare(b.name);
+      return a.file_name.localeCompare(b.file_name);
     });
   }, [items]);
 
@@ -180,7 +179,6 @@ export default function Explorer() {
           </AnimatePresence>
         </div>
       )}
-      <AccessRequestManager />
     </motion.div>
   );
 }

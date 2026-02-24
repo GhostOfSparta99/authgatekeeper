@@ -3,21 +3,22 @@ export interface FilePermission {
   file_path: string;
   scope: string;
   is_directory: boolean;
-  accessible: boolean;    // DB Column: accessible (true = unlocked)
+  is_locked: boolean;
   file_size: number | null;
   last_modified: string | null;
   created_at: string;
   updated_at: string;
   parent_path: string | null;
-  name: string;           // DB Column: name
+  file_name: string;
   depth: number;
 }
 
 export interface SystemStatus {
   id: number;
   service_name: string;
-  service_online: boolean;
-  last_seen: string;
+  is_online: boolean;
+  last_heartbeat: string;
+  created_at: string;
 }
 
 export interface AuditLogEntry {

@@ -1,23 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Get Supabase credentials from environment variables
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Your existing Supabase project — anon key is publishable
+const SUPABASE_URL = 'https://hyqmdnzkxhkvzynzqwug.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5cW1kbnpreGhrdnp5bnpxd3VnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAyODM0MjksImV4cCI6MjA4NTg1OTQyOX0.Oo-jJIivU0YHRbloTJlpl_cwQ9CkrMq6tV9YQUu8F5w';
 
-console.log('Supabase Config:', {
-    url: SUPABASE_URL,
-    hasKey: !!SUPABASE_ANON_KEY,
-    envKeys: Object.keys(import.meta.env)
-});
-
-if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    console.error('Missing Supabase environment variables!', {
-        SUPABASE_URL,
-        SUPABASE_ANON_KEY: SUPABASE_ANON_KEY ? '[PRESENT]' : '[MISSING]'
-    });
-}
-
-export const supabase = createClient(
-    SUPABASE_URL || 'https://placeholder.supabase.co',
-    SUPABASE_ANON_KEY || 'placeholder-key'
-);
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
