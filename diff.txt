@@ -1,0 +1,6 @@
+
+InputObject
+-----------             
+authsrc                 
+clawsync-frontend-main/…
+
