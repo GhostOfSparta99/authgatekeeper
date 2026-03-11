@@ -66,9 +66,9 @@ export default function Explorer() {
 
   const handleToggleLock = (file: FilePermission) => {
     if (file.is_directory) {
-      toggleFolderTree.mutate({ folderPath: file.file_path, lock: !file.is_locked });
+      toggleFolderTree.mutate({ folderPath: file.file_path, lock: file.accessible });
     } else {
-      togglePermission.mutate({ filePath: file.file_path, lock: !file.is_locked });
+      togglePermission.mutate({ filePath: file.file_path, lock: file.accessible });
     }
   };
 

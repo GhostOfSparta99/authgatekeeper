@@ -3,7 +3,7 @@ export interface FilePermission {
   file_path: string;
   scope: string;
   is_directory: boolean;
-  is_locked: boolean;
+  accessible: boolean;
   file_size: number | null;
   last_modified: string | null;
   created_at: string;

@@ -42,7 +42,7 @@ interface FileItemProps {
 
 export function FileItem({ file, view, onOpen, onToggleLock, isToggling, selected, onSelect }: FileItemProps) {
   const Icon = getFileIcon(file);
-  const isLocked = file.is_locked;
+  const isLocked = !file.accessible;
 
   if (view === 'grid') {
     return (
