@@ -9,7 +9,7 @@ export interface FilePermission {
   created_at: string;
   updated_at: string;
   parent_path: string | null;
-  file_name: string;
+  name: string;
   depth: number;
 }
 

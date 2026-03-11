@@ -18,7 +18,7 @@ const extensionIcons: Record<string, typeof File> = {
 
 function getFileIcon(file: FilePermission) {
   if (file.is_directory) return Folder;
-  const ext = file.file_name.split('.').pop()?.toLowerCase() || '';
+  const ext = file.name.split('.').pop()?.toLowerCase() || '';
   return extensionIcons[ext] || File;
 }
 
@@ -83,7 +83,7 @@ export function FileItem({ file, view, onOpen, onToggleLock, isToggling, selecte
         </div>
 
         <div className="text-center w-full">
-          <p className="text-xs font-medium truncate">{file.file_name}</p>
+          <p className="text-xs font-medium truncate">{file.name}</p>
           <p className="text-[10px] text-muted-foreground mt-0.5">
             {file.is_directory ? 'Folder' : formatSize(file.file_size)}
           </p>
@@ -117,7 +117,7 @@ export function FileItem({ file, view, onOpen, onToggleLock, isToggling, selecte
         file.is_directory ? 'text-primary' : 'text-muted-foreground'
       }`} />
 
-      <span className="text-sm flex-1 truncate font-mono">{file.file_name}</span>
+      <span className="text-sm flex-1 truncate font-mono">{file.name}</span>
 
       <span className="text-xs text-muted-foreground hidden sm:block w-20 text-right">
         {file.is_directory ? 'Folder' : formatSize(file.file_size)}

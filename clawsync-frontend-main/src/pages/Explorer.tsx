@@ -101,8 +101,7 @@ export default function Explorer() {
   // Sort: folders first, then alphabetically
   const sortedItems = useMemo(() => {
     return [...items].sort((a, b) => {
-      if (a.is_directory !== b.is_directory) return a.is_directory ? -1 : 1;
-      return a.file_name.localeCompare(b.file_name);
+      return a.name.localeCompare(b.name);
     });
   }, [items]);
 
